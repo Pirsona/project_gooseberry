@@ -1,9 +1,8 @@
-using System.Collections;
-using System.Collections.Generic;
-using UnityEngine;
-
 public interface IPathDrawer
 {
+    
     void Cleanup();
     void Tick();
+    void Enable();
+    void Disable();
 }
