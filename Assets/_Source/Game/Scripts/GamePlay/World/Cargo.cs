@@ -13,7 +13,7 @@ public class Cargo : MonoBehaviour
       _collider = GetComponent<Collider>();
     }
     
-    public void MarkCollided()
+    public void MarkCollected()
     {
       IsCollected = true;
       _collider.enabled = false;

@@ -12,8 +12,6 @@ public class CarCargoCollector : MonoBehaviour
 
     private void OnTriggerEnter(Collider other)
     {
-        Debug.Log("Вошел в триггер: " + other.name);
-        
         if (other.TryGetComponent(out Cargo pickedCargo))
         {
             Debug.Log(pickedCargo);

@@ -34,7 +34,7 @@ public class PathDrawerSystem : IPathDrawer
         {
             if (hit.collider.TryGetComponent<Car>(out Car car))
             {
-                if(car.IsDriving)
+                if(!car.CanInteract)
                 return;
                 
                 _selectedCar = car;

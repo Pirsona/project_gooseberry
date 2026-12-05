@@ -9,6 +9,9 @@ public class GameRoot : MonoBehaviour
     [Header("UI")]
     [SerializeField] private MainMenuScreen _mainMenuScreen;
     
+    [Header("Level")]
+    [SerializeField] private Level _currentLevel;
+    
     private IInputProvider _inputProvider;
     private IPathDrawer _pathDrawer;
     
@@ -21,8 +24,7 @@ public class GameRoot : MonoBehaviour
         _pathDrawer = pathDrawerSystem;
         
         _mainMenuScreen.OnPlayClicked += StartGameplay;
-        
-
+        _currentLevel.LevelCompleted += HandleLevelCompleted;
         
         _pathDrawer.Disable();
         _mainMenuScreen.Show();
@@ -38,11 +40,18 @@ public class GameRoot : MonoBehaviour
         _inputProvider?.Cleanup();   
         _pathDrawer?.Cleanup();
         _mainMenuScreen.OnPlayClicked -= StartGameplay;
+        _currentLevel.LevelCompleted -= HandleLevelCompleted;
     }
-
+    
     private void StartGameplay()
     {
         _mainMenuScreen.Hide();
         _pathDrawer.Enable();
+    }
+    
+    private void HandleLevelCompleted()
+    {
+        _mainMenuScreen.Show();
+        _pathDrawer.Disable();
     }
 }

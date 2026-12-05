@@ -30,6 +30,6 @@ public class MainMenuScreen : MonoBehaviour
 
     private void OnDestroy()
     {
-        _playButton.onClick.RemoveAllListeners();
+        _playButton.onClick.RemoveListener(HandlePlayClick);
     }
 }

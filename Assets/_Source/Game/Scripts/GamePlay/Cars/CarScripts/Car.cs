@@ -1,3 +1,5 @@
+using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 [RequireComponent(typeof(CarMovement), typeof(CarPathView), typeof(CarCargoHolder))]
@@ -9,13 +11,30 @@ public class Car : MonoBehaviour
     private CarCargoHolder _cargoHolder;
 
     public bool IsDriving { get; private set; }
-
-
+    public bool IsParked { get; private set; }
+    public bool IsParking { get; private set; }
+    
+    public CargoType CargoType => _cargoHolder.AllowedType;
+    public bool CanInteract => !IsDriving && !IsParking && !IsParked;
+    public int CargoCount => _cargoHolder.CarriedCount;
+    
+    public event Action<int> CargoCountChanged;
+    
     private void Awake()
     {
         _movement = GetComponent<CarMovement>();
         _pathView = GetComponent<CarPathView>();
         _cargoHolder = GetComponent<CarCargoHolder>();
+    }
+
+    private void OnEnable()
+    {
+        _cargoHolder.ChangedCargoCount += HandleCargoCountChanged;
+    }
+
+    private void OnDisable()
+    {
+        _cargoHolder.ChangedCargoCount -= HandleCargoCountChanged;   
     }
 
     public void AddPathPoint(Vector3 position)
@@ -39,7 +58,28 @@ public class Car : MonoBehaviour
             _movement.MoveAlongPath(path, OnPathFinished);
         }
     }
+    
+    public void ParkAt(Vector3 parkingPosition, Action onCompleted)
+    {
 
+        if (IsParked || IsParking)
+            return;
+        
+        _movement.StopDriving();
+        
+        IsDriving = false;
+        IsParking = true;
+        
+        _pathView.ClearPath();
+        
+        _movement.MoveToPosition(parkingPosition, () => { OnParkingCompleted(); onCompleted?.Invoke(); });
+    }
+
+    public bool TryTakeCargoForDelivery(CargoType requiredType, int requiredCount, out List<Cargo> deliveredCargo)
+    { 
+        return _cargoHolder.TryTakeCargoForDelivery(requiredType,requiredCount,out deliveredCargo);
+    }
+    
     public void Crash()
     {
         _movement.StopDriving();
@@ -56,5 +96,16 @@ public class Car : MonoBehaviour
     {
       IsDriving = false;
       _pathView.ClearPath();
+    }
+    
+    private void OnParkingCompleted()
+    {
+        IsParking = false;
+        IsParked = true;
+    }
+
+    private void HandleCargoCountChanged()
+    {
+        CargoCountChanged?.Invoke(CargoCount);
     }
 }
