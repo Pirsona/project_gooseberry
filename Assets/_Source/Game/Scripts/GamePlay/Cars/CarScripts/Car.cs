@@ -3,13 +3,14 @@ using System.Collections.Generic;
 using UnityEngine;
 
 [RequireComponent(typeof(CarMovement), typeof(CarPathView), typeof(CarCargoHolder))]
-[RequireComponent(typeof(Rigidbody))]
+[RequireComponent(typeof(Rigidbody), typeof(CarVisualEffects))]
 public class Car : MonoBehaviour
 {
     private CarMovement _movement;
     private CarPathView _pathView;
     private CarCargoHolder _cargoHolder;
-
+    private CarVisualEffects _visualEffects;
+    
     public bool IsDriving { get; private set; }
     public bool IsParked { get; private set; }
     public bool IsParking { get; private set; }
@@ -25,11 +26,13 @@ public class Car : MonoBehaviour
         _movement = GetComponent<CarMovement>();
         _pathView = GetComponent<CarPathView>();
         _cargoHolder = GetComponent<CarCargoHolder>();
+        _visualEffects = GetComponent<CarVisualEffects>();
     }
 
     private void OnEnable()
     {
         _cargoHolder.ChangedCargoCount += HandleCargoCountChanged;
+        _movement.PositionUpdated += HandlePositionUpdate;
     }
 
     private void OnDisable()
@@ -46,6 +49,7 @@ public class Car : MonoBehaviour
     {
         _pathView.ClearPath();
         _pathView.AddPathPoint(transform.position);
+        _visualEffects.PlayStart();
     }
 
     public void StartDriving()
@@ -55,7 +59,10 @@ public class Car : MonoBehaviour
         if (path.Length > 1)
         {
             IsDriving = true;
+            
+            _pathView.InitializePathView(path);
             _movement.MoveAlongPath(path, OnPathFinished);
+            _visualEffects.PlayMovement();
         }
     }
     
@@ -82,6 +89,7 @@ public class Car : MonoBehaviour
     
     public void Crash()
     {
+        _visualEffects.PlayCollision();
         _movement.StopDriving();
         _pathView.ClearPath();
         IsDriving = false;
@@ -96,16 +104,23 @@ public class Car : MonoBehaviour
     {
       IsDriving = false;
       _pathView.ClearPath();
+      _visualEffects.PlayStop();
     }
     
     private void OnParkingCompleted()
     {
         IsParking = false;
         IsParked = true;
+        _visualEffects.PlayStop();
     }
 
     private void HandleCargoCountChanged()
     {
         CargoCountChanged?.Invoke(CargoCount);
+    }
+    
+    private void HandlePositionUpdate(Vector3 position)
+    {
+       _pathView.UpdatePathProgress(position);
     }
 }

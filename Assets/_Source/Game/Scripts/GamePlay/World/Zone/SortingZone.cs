@@ -1,17 +1,14 @@
 using System;
 using System.Collections.Generic;
-using TMPro;
 using UnityEngine;
 
 public class SortingZone : MonoBehaviour
 {
+    [SerializeField] private ZoneProgressView _zoneProgress;
     [SerializeField] private int _requiredCargoCount;
     [SerializeField] private CargoType _zoneType;
     [SerializeField] private Transform _dropPoint;
     [SerializeField] private Transform _parkingPoint;
-    
-    [SerializeField] private TextMeshProUGUI _cargoCountText;
-
 
     private Car _car;
     private bool _isProcessing;
@@ -22,19 +19,11 @@ public class SortingZone : MonoBehaviour
 
     public event Action<SortingZone> ZoneCompleted;
 
-    private void Start()
+    private void Awake()
     {
         Initialize();
     }
-
-    private void OnDisable()
-    {
-        if (_car == null)
-            return;
-
-        _car.CargoCountChanged -= UpdateCargoCount;
-    }
-
+    
     private void OnTriggerEnter(Collider other)
     {
         if (IsCompleted || _isProcessing)
@@ -72,12 +61,26 @@ public class SortingZone : MonoBehaviour
 
         _car = car;
 
-        _car.CargoCountChanged += UpdateCargoCount;
+        _car.CargoCountChanged +=  UpdateCargoCount;
+        
+        UpdateCargoCount(_car.CargoCount);
     }
 
-    private void UpdateCargoCount(int amount)
+    private void UpdateCargoCount(int carCargoCount)
     {
-        _cargoCountText.text = $"{amount}/{RequiredCount}";
+        if(_zoneProgress == null)
+            return;
+        
+        _zoneProgress.UpdateVisualText(carCargoCount, RequiredCount);
+    }
+
+    public void DisconnectFromCar()
+    {
+        if (_car == null)
+            return;
+        
+        _car.CargoCountChanged -= UpdateCargoCount;
+        _car = null;
     }
 
     private void OnCarParked()
@@ -94,7 +97,7 @@ public class SortingZone : MonoBehaviour
         IsCompleted = false;
         _isProcessing = false;
         
-        UpdateCargoCount(_car.CargoCount);
+        UpdateCargoCount(0);
     }
     
     

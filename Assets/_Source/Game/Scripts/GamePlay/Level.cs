@@ -11,16 +11,33 @@ public class Level : MonoBehaviour
     private readonly HashSet<Car> _allCars = new HashSet<Car>();
 
     private int _totalZonesCount = 0;
+    private bool _hasStarted;
     
     public event Action LevelCompleted;
 
+    private void Start()
+    {
+        _hasStarted = true;
+        InitializeLevel();
+    }
+
     private void OnEnable()
     {
+        if (!_hasStarted)
+            return;
+        
+        InitializeLevel();
+    }
+    
+    private void OnDisable()
+    {
+        ClearLevel();
+    }
+    
+    private void InitializeLevel()
+    {
         _totalZonesCount = 0;
-        _allCars.Clear();
-        _completedZones.Clear();
-
-
+        
         foreach (SortingZone zone in _sortingZones)
         {
             if (zone == null)
@@ -47,15 +64,23 @@ public class Level : MonoBehaviour
         }
     }
 
-    private void OnDisable()
+    private void ClearLevel()
     {
-        foreach (SortingZone zone in _sortingZones)
+        if (_sortingZones != null)
         {
-            if (zone == null)
-                continue;
-            
-            zone.ZoneCompleted -= HandleZonesCompleted;
+            foreach (SortingZone zone in _sortingZones)
+            {
+                if (zone == null)
+                    continue;
+
+                zone.ZoneCompleted -= HandleZonesCompleted;
+                zone.DisconnectFromCar();
+            }
         }
+                
+        _totalZonesCount = 0;
+        _allCars.Clear();
+        _completedZones.Clear();
     }
     
     private void HandleZonesCompleted(SortingZone completedZone)

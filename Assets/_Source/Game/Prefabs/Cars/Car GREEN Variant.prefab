@@ -132,6 +132,10 @@ PrefabInstance:
       propertyPath: m_Layer
       value: 7
       objectReference: {fileID: 0}
+    - target: {fileID: 7650577229564651551, guid: 8177025369799af4297141677df14213, type: 3}
+      propertyPath: m_Name
+      value: PickupGreen
+      objectReference: {fileID: 0}
     - target: {fileID: 8352708666065048926, guid: 8177025369799af4297141677df14213, type: 3}
       propertyPath: m_Layer
       value: 7

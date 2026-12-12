@@ -21,38 +21,6 @@ public class PathDrawerSystem : IPathDrawer
         _inputProvider.OnPointerDown += HandlePointerDown;
         _inputProvider.OnPointerUp += HandlePointerUp;
     }
-
-    private void HandlePointerDown()
-    {
-        if(!_isActive)
-            return;
-        
-        Vector2 screenPosition = _inputProvider.GetPointerPosition();
-        Ray ray = _camera.ScreenPointToRay(screenPosition);
-        
-        if (Physics.Raycast(ray, out RaycastHit hit))
-        {
-            if (hit.collider.TryGetComponent<Car>(out Car car))
-            {
-                if(!car.CanInteract)
-                return;
-                
-                _selectedCar = car;
-                _isDrawing = true;
-                _selectedCar.StartDrawing();
-            }
-        }
-    }
-
-    private void HandlePointerUp()
-    {
-        if (_isDrawing && _selectedCar != null)
-        {
-            _selectedCar.StartDriving();
-        }
-        _isDrawing = false;
-        _selectedCar = null;
-    }
     
     public void Cleanup()
     {
@@ -98,7 +66,47 @@ public class PathDrawerSystem : IPathDrawer
     public void Disable()
     {
        _isActive = false;
-       _isDrawing = false;
-       _selectedCar = null;
+       
+       ResetDrawing();
     }
+    
+    private void HandlePointerDown()
+    {
+        if(!_isActive)
+            return;
+                       
+        if(_isDrawing)
+            return;
+
+        Vector2 screenPosition = _inputProvider.GetPointerPosition();
+        Ray ray = _camera.ScreenPointToRay(screenPosition);
+        
+        if (Physics.Raycast(ray, out RaycastHit hit))
+        {
+            if (hit.collider.TryGetComponent<Car>(out Car car))
+            {
+                if(!car.CanInteract)
+                    return;
+                _selectedCar = car;
+                _isDrawing = true;
+                _selectedCar.StartDrawing();
+            }
+        }
+    }
+
+    private void HandlePointerUp()
+    {
+        if (_isDrawing && _selectedCar != null)
+        {
+            _selectedCar.StartDriving();
+        } 
+        ResetDrawing();
+    }
+    
+    private void ResetDrawing()
+    {
+        _isDrawing = false;
+        _selectedCar = null;
+    }
+
 }
