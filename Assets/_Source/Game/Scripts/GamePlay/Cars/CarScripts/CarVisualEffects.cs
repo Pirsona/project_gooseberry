@@ -1,33 +1,31 @@
-
 using DG.Tweening;
 using UnityEngine;
 
 public class CarVisualEffects : MonoBehaviour
 {
-    [Header("Start Animation")]
-    [SerializeField] private float _startScaleY = 0.9f;
-    [SerializeField] private float _startDuration = 0.15f;
+    [Header("Visual")]
+    [SerializeField] private Transform _visual;
 
-    [Header("Movement Animation")]
-    [SerializeField] private float _movementScaleY = 0.97f;
-    [SerializeField] private float _movementDuration = 0.25f;
+    [Header("Selection")]
+    [SerializeField, Range(0.9f, 1f)] private float _selectedScaleX = 0.97f;
+    [SerializeField] private float _selectionDuration = 0.12f;
 
-    [Header("Stop Animation")]
-    [SerializeField] private float _stopScaleY = 0.9f;
-    [SerializeField] private float _stopDuration = 0.12f;
+    [Header("Movement")]
+    [SerializeField] private float _movementRoll = 0.8f;
+    [SerializeField] private float _movementDuration = 0.3f;
 
-    [Header("Collision Animation")]
-    [SerializeField] private float _collisionScaleY = 0.85f;
+    [Header("Collision")]
+    [SerializeField, Range(0.9f, 1f)] private float _collisionScaleX = 0.96f;
     [SerializeField] private float _collisionDuration = 0.1f;
 
     private Vector3 _initialScale;
-    private Tween _animationTween;
-    private Transform _visual;
+    private Quaternion _initialRotation;
+
+    private Tween _stateTween;
+    private Tween _movementTween;
 
     private void Awake()
     {
-        _visual = GetComponent<Transform>();
-        
         if (_visual == null)
         {
             Debug.LogError($"Visual Transform is missing on {name}");
@@ -36,52 +34,99 @@ public class CarVisualEffects : MonoBehaviour
         }
 
         _initialScale = _visual.localScale;
+        _initialRotation = _visual.localRotation;
+    }
+    
+    
+    public void PlaySelected()
+    {
+        KillTweens();
+        ResetVisual();
+
+        _stateTween = _visual
+            .DOScaleX(_initialScale.x * _selectedScaleX, _selectionDuration)
+            .SetEase(Ease.OutQuad);
+    }
+    
+    
+    public void PlayDriving()
+    {
+        KillTweens();
+
+        _stateTween = _visual
+            .DOScale(_initialScale, _selectionDuration)
+            .SetEase(Ease.OutBack)
+            .OnComplete(StartMovementSway);
     }
 
-    public void PlayStart()
+    // Остановка.
+    public void PlayStop()
     {
-        PlayCompression(_startScaleY, _startDuration);
+        PlayCompression(_selectedScaleX, _selectionDuration);
     }
 
-    public void PlayMovement()
+    // Столкновение.
+    public void PlayCollision()
     {
-        _animationTween?.Kill();
+        PlayCompression(_collisionScaleX, _collisionDuration);
+    }
 
-        _animationTween = _visual
-            .DOScaleY(_initialScale.y * _movementScaleY, _movementDuration)
+    private void StartMovementSway()
+    {
+        if (_visual == null)
+            return;
+        
+        
+        _visual.localRotation =
+            _initialRotation * Quaternion.Euler(0f, 0f, -_movementRoll);
+
+        Vector3 targetRotation = _initialRotation.eulerAngles
+            + new Vector3(0f, 0f, _movementRoll);
+
+        _movementTween = _visual
+            .DOLocalRotate(targetRotation, _movementDuration)
             .SetEase(Ease.InOutSine)
             .SetLoops(-1, LoopType.Yoyo);
     }
 
-    public void PlayStop()
+    private void PlayCompression(float scaleX, float duration)
     {
-        PlayCompression(_stopScaleY, _stopDuration);
+        KillTweens();
+        ResetVisual();
+
+        Sequence sequence = DOTween.Sequence();
+
+        sequence.Append(
+            _visual.DOScaleX(_initialScale.x * scaleX, duration)
+                .SetEase(Ease.OutQuad));
+
+        sequence.Append(
+            _visual.DOScale(_initialScale, duration)
+                .SetEase(Ease.OutBack));
+
+        _stateTween = sequence;
     }
 
-    public void PlayCollision()
+    private void KillTweens()
     {
-        PlayCompression(_collisionScaleY, _collisionDuration);
+        _stateTween?.Kill();
+        _movementTween?.Kill();
+
+        _stateTween = null;
+        _movementTween = null;
     }
 
-    private void PlayCompression(float scaleY, float duration)
+    private void ResetVisual()
     {
-        _animationTween?.Kill();
-
         _visual.localScale = _initialScale;
-
-        _animationTween = _visual
-            .DOScaleY(_initialScale.y * scaleY, duration)
-            .SetEase(Ease.OutQuad)
-            .OnComplete(() =>
-            {
-                _visual.DOScale(_initialScale, duration)
-                    .SetEase(Ease.OutBack);
-            });
+        _visual.localRotation = _initialRotation;
     }
 
-    private void OnDestroy()
+    private void OnDisable()
     {
-        _animationTween?.Kill();
-        _visual?.DOKill();
+        KillTweens();
+
+        if (_visual != null)
+            ResetVisual();
     }
 }

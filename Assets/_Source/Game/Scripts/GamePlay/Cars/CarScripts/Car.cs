@@ -49,7 +49,7 @@ public class Car : MonoBehaviour
     {
         _pathView.ClearPath();
         _pathView.AddPathPoint(transform.position);
-        _visualEffects.PlayStart();
+        _visualEffects.PlaySelected();
     }
 
     public void StartDriving()
@@ -62,7 +62,7 @@ public class Car : MonoBehaviour
             
             _pathView.InitializePathView(path);
             _movement.MoveAlongPath(path, OnPathFinished);
-            _visualEffects.PlayMovement();
+            _visualEffects.PlayDriving();
         }
     }
     
