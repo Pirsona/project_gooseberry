@@ -8,6 +8,7 @@ public class GameRoot : MonoBehaviour
     [Header("Ground Layer")]
     [SerializeField] private LayerMask _groundLayer;
     [SerializeField] private LayerMask _obstacleLayer;
+    [SerializeField] private LayerMask _colorDoorLayer;
     
     [Header("UI")]
     [SerializeField] private MainMenuScreen _mainMenuScreen;
@@ -25,7 +26,7 @@ public class GameRoot : MonoBehaviour
         InputService inputService = new InputService();
         _inputProvider = inputService;
 
-        PathDrawerSystem pathDrawerSystem = new PathDrawerSystem(_inputProvider, _camera, _groundLayer,  _obstacleLayer);
+        PathDrawerSystem pathDrawerSystem = new PathDrawerSystem(_inputProvider, _camera, _groundLayer,  _obstacleLayer, _colorDoorLayer);
         _pathDrawer = pathDrawerSystem;
         
         _victoryScreen.NextLevelClicked += HandleNextLevel;

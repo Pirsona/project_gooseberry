@@ -10,6 +10,7 @@ GameObject:
   m_Component:
   - component: {fileID: 6354006480393696853}
   - component: {fileID: 9182925690688948563}
+  - component: {fileID: 6211956675779166271}
   m_Layer: 7
   m_Name: Door
   m_TagString: Untagged
@@ -46,6 +47,23 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2fbf2896a195fa74d9fcf8c3c6d267e4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  _door: {fileID: 27129741975047484}
+  _openHeight: 3
+  _duration: 0.7
+--- !u!114 &6211956675779166271
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 350406965853502747}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bdab7ceef00d2f14e9344caa5ec03ffc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _plate: {fileID: 0}
+  _door: {fileID: 9182925690688948563}
 --- !u!1001 &570509260010040023
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -105,7 +123,7 @@ PrefabInstance:
     - target: {fileID: -7511558181221131132, guid: 098236fbcef25754e955e756b8682bc2, type: 3}
       propertyPath: m_Materials.Array.data[0]
       value: 
-      objectReference: {fileID: -6538903991835684241, guid: d12bb64753387b647b3faef69559fa71, type: 3}
+      objectReference: {fileID: 2100000, guid: e028d0494c0295140a401314693f0de7, type: 2}
     - target: {fileID: 919132149155446097, guid: 098236fbcef25754e955e756b8682bc2, type: 3}
       propertyPath: m_Name
       value: wall

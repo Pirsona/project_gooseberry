@@ -6,17 +6,22 @@ public class PathDrawerSystem : IPathDrawer
     private readonly Camera _camera;
     private readonly LayerMask _groundLayer;
     private readonly LayerMask _obstacleLayer;
+    private readonly LayerMask _colorDoorLayer;
     
+    private PathValidator _validator;
     private Car _selectedCar;
     private bool _isDrawing;
     private bool _isActive = false;
     
-    public PathDrawerSystem(IInputProvider inputProvider, Camera camera, LayerMask groundLayer, LayerMask obstacleLayer)
+    
+    public PathDrawerSystem(IInputProvider inputProvider, Camera camera, LayerMask groundLayer, LayerMask obstacleLayer, LayerMask colorDoorLayer)
     {
         _inputProvider = inputProvider;
         _camera = camera;
         _groundLayer = groundLayer;
         _obstacleLayer = obstacleLayer;
+        _colorDoorLayer = colorDoorLayer;
+        _validator = new PathValidator(_obstacleLayer,_colorDoorLayer);
         
         _inputProvider.OnPointerDown += HandlePointerDown;
         _inputProvider.OnPointerUp += HandlePointerUp;
@@ -50,7 +55,7 @@ public class PathDrawerSystem : IPathDrawer
                 Vector3 start = lastPoint + Vector3.up * 0.3f;
                 Vector3 end = hit.point + Vector3.up * 0.3f;
 
-                if (Physics.Linecast(start, end, _obstacleLayer))
+                if (!_validator.CanDrawSegment(start, end, _selectedCar.CargoType))
                     return;
             }
             
@@ -108,5 +113,4 @@ public class PathDrawerSystem : IPathDrawer
         _isDrawing = false;
         _selectedCar = null;
     }
-
 }

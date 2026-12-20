@@ -1,12 +1,14 @@
+using System;
 using UnityEngine;
 
 public class PressurePlate : MonoBehaviour
 {
     [SerializeField] private PressurePlateView _pressurePlateView;
-
+    
+    public event Action PlatePress;
+    public event Action PlateUnpress;
     
     
-
     private void OnTriggerEnter(Collider other)
     {
         if (other.TryGetComponent(out Car car))
@@ -27,11 +29,13 @@ public class PressurePlate : MonoBehaviour
 
     private void Press()
     {
+        PlatePress?.Invoke();
         _pressurePlateView.Down();
     }
     
     private void Unpress()
     {
+        PlateUnpress?.Invoke();
         _pressurePlateView.Up();
     }
 }
