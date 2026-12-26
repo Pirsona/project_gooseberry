@@ -10,6 +10,7 @@ public class LevelManager : MonoBehaviour
     private int _currentLevelIndex;
 
     public Level CurrentLevel => _currentLevel;
+    public int LevelCount => _levelsPrefabs == null ? 0 : _levelsPrefabs.Length;
     
     public event Action<Level> LevelLoaded;
     public event Action AllLevelsCompleted;
